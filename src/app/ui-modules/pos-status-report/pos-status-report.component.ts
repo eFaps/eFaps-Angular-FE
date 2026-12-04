@@ -35,6 +35,7 @@ interface BackendStatus {
   oid: string;
   name: string;
   lastSeenAt: string;
+  maintenance: boolean;
   timeAgo: string;
   status: Status;
 }
@@ -43,6 +44,7 @@ export enum Status {
   UNKNOWN = 1,
   WARNING = 2,
   OK = 3,
+  MAINTENANCE = 4,
 }
 
 @Component({
@@ -154,11 +156,15 @@ export class PosStatusReportComponent implements OnInit {
 
   evalStaus(backendStatus: BackendStatus): Status {
     if (backendStatus.lastSeenAt) {
-      var lastSeenAt = Date.parse(backendStatus.lastSeenAt);
-      var date = Date.now();
-      const minutes = Math.floor((date - lastSeenAt) / (1000 * 60));
-      console.log(minutes);
-      return minutes > 60 ? Status.WARNING : Status.OK;
+      if (backendStatus.maintenance) {
+        return Status.MAINTENANCE;
+      } else {
+        var lastSeenAt = Date.parse(backendStatus.lastSeenAt);
+        var date = Date.now();
+        const minutes = Math.floor((date - lastSeenAt) / (1000 * 60));
+        console.log(minutes);
+        return minutes > 60 ? Status.WARNING : Status.OK;
+      }
     } else {
       return Status.UNKNOWN;
     }
